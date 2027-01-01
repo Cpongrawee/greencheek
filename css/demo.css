@@ -1,0 +1,86 @@
+:root {
+  --ink: #12382d;
+  --deep: #0b2f26;
+  --pale: #b9d3c6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--deep);
+  color: #f3f8f3;
+  font:
+    500 17px/1.5 Anuphan,
+    'Noto Sans Thai',
+    system-ui,
+    sans-serif;
+}
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px 22px;
+}
+h1 {
+  margin: 0 0 8px;
+  font:
+    700 36px/1.25 Trirong,
+    'Noto Serif Thai',
+    serif;
+}
+header p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--pale);
+}
+#lang {
+  min-height: 44px;
+  margin: 8px 0 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+#list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+#list button {
+  padding: 16px 20px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#list button:first-child {
+  grid-column: 1 / -1;
+  background: #f7bd4f;
+}
+#list b,
+#list small {
+  display: block;
+}
+#list b {
+  font-size: 18px;
+}
+#list small {
+  font-size: 15px;
+}
+.foot {
+  margin-top: 28px;
+}
+a {
+  color: #f7bd4f;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}

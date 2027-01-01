@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title data-th="เรือนกรีนชีค">Greencheek</title>
+    <meta
+      name="description"
+      content="Raise a realistic 3D green-cheeked conure in a greenhouse aviary while you focus on real work. Hatch an egg in real time, feed, bathe, scratch and train the bird, find out its colour by real genetics, earn coins with focus sessions of 30 to 120 minutes, keep the room warm in changing weather, and collect what the bird brings home from trips. English and Thai."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/i18n.js"></script>
+  </head>
+  <body>
+    <canvas
+      id="c"
+      role="img"
+      aria-label="A green-cheeked conure in a big aviary. Tap its head to scratch, tap the cups to add food or water, drag empty space to look around"
+      data-th-label="นกกรีนชีคในกรงหลังใหญ่ แตะที่หัวเพื่อเกา แตะถ้วยเพื่อเติมอาหารหรือน้ำ ลากที่ว่างเพื่อหมุนมุมมอง"
+    ></canvas>
+    <div id="boot">
+      <h1 data-th="เรือนกรีนชีค">Greencheek</h1>
+      <p id="bootmsg" data-th="กำลังเปิดเรือนกระจก">Opening the greenhouse</p>
+    </div>
+    <script>
+      localize(); // now, because the big downloads below take a while
+    </script>
+
+    <div id="hero" hidden>
+      <h1 data-th="เรือนกรีนชีค">Greencheek</h1>
+      <p data-th="เลี้ยงนกหนึ่งตัวตั้งแต่ยังเป็นไข่">Raise one bird, starting from the egg</p>
+      <button id="lang" data-th="English">ภาษาไทย</button>
+    </div>
+    <div id="top">
+      <button id="tag" hidden><span id="face"></span><span id="nm"></span></button><button id="hp" hidden></button
+      ><button id="air" hidden></button>
+      <div id="flock"></div>
+      <button id="coin" hidden></button><button id="work" hidden></button
+      ><button id="exit" hidden data-th="จบตัวอย่าง">End sample</button
+      ><button id="snd" aria-pressed="false" aria-label="Turn on sound" data-th-label="เปิดเสียง">
+        <svg class="i" aria-hidden="true"><use href="#i-mute" /></svg><span data-th="เปิดเสียง">Turn on sound</span>
+      </button>
+    </div>
+    <section id="desk" aria-label="Work clock" data-th-label="หน้าทำงาน" hidden></section>
+    <div id="low">
+      <p id="say" aria-live="polite"></p>
+      <div id="coat" role="status" hidden></div>
+      <nav id="dock" aria-label="Bird care" data-th-label="ดูแลนก"></nav>
+    </div>
+
+    <div id="shade"></div>
+    <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht">
+      <header>
+        <h2 id="sht"></h2>
+        <button id="shx" aria-label="Close" data-th-label="ปิด">
+          <svg class="i"><use href="#i-x" /></svg>
+        </button>
+      </header>
+      <div id="body"></div>
+    </section>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-bowl" viewBox="0 0 24 24">
+          <path d="M3 12h18a9 8 0 0 1-18 0ZM8.500 20h7M9 8.500c0-2 2-2 2-4M14 8.500c0-2 2-2 2-4" />
+        </symbol>
+        <symbol id="i-hand" viewBox="0 0 24 24">
+          <path
+            d="M7.500 12.500V6a1.500 1.500 0 0 1 3 0v5m0-6.500a1.500 1.500 0 0 1 3 0V11m0-5a1.500 1.500 0 0 1 3 0v5.500m0-3a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6H12a6 6 0 0 1-5-2.700L4.300 14.600a1.600 1.600 0 0 1 2.600-1.900l.600.800"
+          />
+        </symbol>
+        <symbol id="i-mist" viewBox="0 0 24 24">
+          <path
+            d="M7 3.500s3 3.500 3 5.700a3 3 0 0 1-6 0C4 7 7 3.500 7 3.500ZM17 3.500s3 3.500 3 5.700a3 3 0 0 1-6 0c0-2.200 3-5.700 3-5.700ZM12 12s3 3.500 3 5.700a3 3 0 0 1-6 0c0-2.200 3-5.700 3-5.700Z"
+          />
+        </symbol>
+        <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z" /></symbol>
+        <symbol id="i-pot" viewBox="0 0 24 24">
+          <path
+            d="M6 14h12l-1.500 7h-9ZM12 14V8M12 10c0-3-2.500-5-6-5 0 3.500 2.500 5 6 5ZM12 8.500c0-3 2.500-5 6-5 0 3.500-2.500 5-6 5Z"
+          />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path d="M5 4.500h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11M9 8.500h6" />
+        </symbol>
+        <symbol id="i-turn" viewBox="0 0 24 24">
+          <path d="M5 11a7 7 0 0 1 12.500-3.500L19 9M19 4v5h-5M19 13a7 7 0 0 1-12.500 3.500L5 15M5 20v-5h5" />
+        </symbol>
+        <symbol id="i-drop" viewBox="0 0 24 24">
+          <path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3ZM9 15a3 3 0 0 0 3 3" />
+        </symbol>
+        <symbol id="i-heat" viewBox="0 0 24 24">
+          <path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4.500 4.500 0 1 1-4 0ZM12 9v8.500" />
+        </symbol>
+        <symbol id="i-wing" viewBox="0 0 24 24">
+          <path
+            d="M3 16c4 2 9 .500 11-3.500C15.500 9 17.500 6.500 21 5.500c0 2.500-.800 4.200-2.300 5.300.900.200 1.600.100 2.300-.200-.700 2.300-2.200 3.700-4.300 4.200.700.400 1.400.500 2.100.400C16.500 18.500 9 20.500 3 16Z"
+          />
+        </symbol>
+        <symbol id="i-pair" viewBox="0 0 24 24">
+          <path d="M12 19.500S4 15 4 9.500A4 4 0 0 1 12 8a4 4 0 0 1 8 1.500C20 15 12 19.500 12 19.500Z" />
+        </symbol>
+        <symbol id="i-snd" viewBox="0 0 24 24">
+          <path
+            d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"
+          />
+        </symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24">
+          <path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5" />
+        </symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500" /></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.500 5.500-6.500 6.500 6.500 6.500" /></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24">
+          <path
+            d="M6.500 5h2a1.500 1.500 0 0 1 1.500 1.500v2A1.500 1.500 0 0 1 8.500 10h-2A1.500 1.500 0 0 1 5 8.500v-2A1.500 1.500 0 0 1 6.500 5ZM15.500 5h2A1.500 1.500 0 0 1 19 6.500v2a1.500 1.500 0 0 1-1.500 1.500h-2A1.500 1.500 0 0 1 14 8.500v-2A1.500 1.500 0 0 1 15.500 5ZM6.500 14h2a1.500 1.500 0 0 1 1.500 1.500v2A1.500 1.500 0 0 1 8.500 19h-2A1.500 1.500 0 0 1 5 17.500v-2A1.500 1.500 0 0 1 6.500 14ZM15.500 14h2a1.500 1.500 0 0 1 1.500 1.500v2a1.500 1.500 0 0 1-1.500 1.500h-2a1.500 1.500 0 0 1-1.500-1.500v-2a1.500 1.500 0 0 1 1.500-1.500Z"
+          />
+        </symbol>
+        <symbol id="i-spin" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.300-5.200M17.300 3v4.200h-4.200" /></symbol>
+        <symbol id="i-foot" viewBox="0 0 24 24">
+          <path d="M12 21v-7.500M12 13.500 5.500 6M12 13.500V3M12 13.500 18.500 6" />
+        </symbol>
+        <symbol id="i-ball" viewBox="0 0 24 24">
+          <path
+            d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM4.800 8.800c4.200 2 10.200 2 14.400 0M4.800 15.200c4.200-2 10.200-2 14.400 0"
+          />
+        </symbol>
+        <symbol id="i-branch" viewBox="0 0 24 24">
+          <path
+            d="M3 15c6.500 1.200 12.500 0 18-4.500M8.500 15.300c-.300-3.300 1-5.800 4-7.300M14.500 13.700c.700 2.600 2.600 4 5 4"
+          />
+        </symbol>
+        <symbol id="i-egg" viewBox="0 0 24 24">
+          <path d="M12 3.500c4 0 6.800 5.300 6.800 10a6.800 6.800 0 0 1-13.600 0c0-4.700 2.800-10 6.800-10Z" />
+        </symbol>
+        <symbol id="i-nest" viewBox="0 0 24 24">
+          <path
+            d="M3 12.500h18c-.500 4.700-4.200 7.500-9 7.500s-8.500-2.800-9-7.500ZM6 12.500C6.500 9.300 8.800 7 12 7s5.500 2.300 6 5.500M4.500 16l5-2M12 19l4-4.500M19 16.500l-4-2"
+          />
+        </symbol>
+        <symbol id="i-click" viewBox="0 0 24 24">
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+        </symbol>
+        <symbol id="i-stop" viewBox="0 0 24 24">
+          <path
+            d="M7.500 6h9A1.500 1.500 0 0 1 18 7.500v9a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 6 16.500v-9A1.500 1.500 0 0 1 7.500 6Z"
+          />
+        </symbol>
+        <symbol id="i-look" viewBox="0 0 24 24"><path d="M8 3h8v3.500l-2 3V20h-4V9.500l-2-3ZM8 6.500h8" /></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <path
+            d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"
+          />
+        </symbol>
+        <symbol id="i-hot" viewBox="0 0 24 24">
+          <path
+            d="M12 3c.5 3.500 5.500 5.500 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.200-4 2.500-5 .2 1.500.8 2.300 1.500 2.500C10 8.500 10.500 5.500 12 3Z"
+          />
+        </symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24">
+          <path d="M7 18.500a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.600 1.200A3.500 3.500 0 0 1 17 18.500Z" />
+        </symbol>
+        <symbol id="i-rain" viewBox="0 0 24 24">
+          <path
+            d="M7 14.500a4 4 0 0 1-.3-8 5.500 5.500 0 0 1 10.600 1.200A3.500 3.500 0 0 1 17 14.500ZM8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"
+          />
+        </symbol>
+        <symbol id="i-snow" viewBox="0 0 24 24">
+          <path
+            d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"
+          />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24">
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 7.500V12l3 2" />
+        </symbol>
+        <symbol id="i-shop" viewBox="0 0 24 24">
+          <path
+            d="M4 9.500h16l-1.600 9.200a1.500 1.500 0 0 1-1.500 1.300H7.100a1.500 1.500 0 0 1-1.500-1.300ZM8 9.500l2.500-5M16 9.500l-2.500-5M10 13v3.500M14 13v3.500"
+          />
+        </symbol>
+        <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 19v-5M12 19V5M18 19v-9" /></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24">
+          <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+          <circle cx="15" cy="7" r="2" />
+          <circle cx="9" cy="17" r="2" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <script>
+      localize();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+    <script src="js/kit.js"></script>
+    <script src="js/bird.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/models2.js"></script>
+    <script src="js/models3.js"></script>
+    <script src="js/models4.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/life.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/work.js"></script>
+    <script src="js/sky.js"></script>
+    <script src="js/trip.js"></script>
+    <script src="js/mind.js"></script>
+    <script src="js/trick.js"></script>
+    <script src="js/kin.js"></script>
+    <script src="js/desk.js"></script>
+    <script src="js/air.js"></script>
+    <script src="js/album.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

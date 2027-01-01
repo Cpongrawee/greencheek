@@ -1,0 +1,7 @@
+node_modules/
+shots/
+__pycache__/
+.venv/
+blender/.venv/
+blender/out/
+.ruff_cache/

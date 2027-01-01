@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script src="node_modules/three/build/three.min.js"></script>
+    <script src="js/kit.js"></script>
+    <script src="js/bird.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/models2.js"></script>
+    <script src="js/world.js"></script>
+    <script>
+      window.__test = true;
+      const V = K.V,
+        W = World.create(document.getElementById('c'));
+      let B = null;
+      const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.shot = async (o) => {
+        W.resize(innerWidth, innerHeight, devicePixelRatio);
+        W.show(o.show || 'perch');
+        W.decor(o.decor || {});
+        W.light(o.h ?? 12, o);
+        W.heat(o.heat || 0);
+        await Promise.all(K.jobs);
+        if (o.fly || o.crisp) for (let i = 0; i < 100 && !W.crisp; i++) await nap(100);
+        W.relight();
+        W.hand.visible = !!o.hand;
+        W.finger.visible = o.hand === 'finger';
+        W.palm.visible = o.hand === 'palm';
+        W.hand.position.set(...(o.hp || [0, 0.1, 1.05]));
+        W.dish.visible = false;
+        if (o.dish) {
+          W.serve(o.dish);
+          W.dish.position.set(...(o.dp || [0, 0.13, 1.05]));
+        }
+        W.stock(
+          o.stock === undefined ? ['#c08a4c', '#a8713a', '#cf9b5d', '#4d9b3e', '#ee7d33'] : o.stock,
+          o.food ?? 0.8,
+        );
+        W.level(o.water ?? 0.85, o.mud || 0);
+        W.mess(o.mess ?? 4, o.crumb ?? 9);
+        W.syringe.visible = !!o.syr;
+        if (o.syr) {
+          W.syringe.position.set(...o.syr);
+          W.syringe.rotation.set(-0.5, 0, -0.72);
+        }
+        W.kit.visible = !!o.kit;
+        if (o.kit) W.ball.position.copy(W.ballHome);
+        W.egg.g.visible = o.egg !== 0;
+        W.egg.whole.visible = !o.half;
+        W.egg.top.visible = W.egg.bot.visible = !!o.half;
+        if (o.half) {
+          W.egg.top.position.set(0.05, 0.5, 0.1);
+          W.egg.top.rotation.set(0.5, 0, 0.9);
+        }
+        W.marks(o.marks ? 'home' : null);
+        if (o.paint !== undefined) W.egg.paint(o.paint);
+        const S = o.site && W.sites[o.site];
+        if (o.bird) {
+          B = B || new Bird.Model();
+          const b = o.bird;
+          if (!B.root.parent) W.scene.add(B.root);
+          B.setLook({ g: 1.3, skin: 'normal', ...b });
+          B.root.visible = true;
+          if (S) {
+            B.root.position.copy(S.to(...(b.at || (b.mid ? S.mid : S.at).toArray())));
+            B.root.rotation.y = S.yaw + (b.yaw ?? S.face);
+          } else {
+            B.root.position.copy(b.w ? V(...b.w) : W.onPerch(b.x || 0, b.y || 0, b.z || 0));
+            B.root.rotation.y = b.yaw ?? W.yaw;
+          }
+          Object.assign(B.mode, { busy: true, sleep: 0, bliss: 0, hang: 0 }, b.mode);
+          B.gaze = b.gaze === 'cam' ? W.cam.position.clone() : b.gaze ? V(...b.gaze) : null;
+          B.air = b.air || null;
+          B.act = null;
+          B.wa = b.wa || { yaw: 0, pitch: 0, roll: 0 };
+          B.oneEye = 0;
+          B.wet = b.wet || 0;
+          B.U.uWet.value = B.wet;
+          for (let i = 0; i < (b.n || 60); i++) {
+            B.nextLook = 9;
+            B.nextBlink = 9;
+            if (b.act && !B.act) B.play(b.act, 9, 1);
+            B.update(1 / 60, i / 60);
+          }
+        } else if (B) B.root.visible = false;
+        W.sunTo = B && B.root.visible ? B.root.position.clone().add(V(0, 0.8, 0)) : null;
+        W.still = true;
+        W.inset = o.inset || [60, 170, 0];
+        W.fly = !!o.fly;
+        W.focus = o.fly ? V(...(o.fly === true ? B.root.position.toArray() : o.fly)) : null;
+        W.view(o.view || o.site || o.show || 'perch', true);
+        W.orbit.x = W.orbit.tx = o.ox || 0;
+        W.orbit.y = W.orbit.ty = o.oy || 0;
+        for (let i = 0; i < (o.fly ? 400 : 3); i++) W.update(1 / 30, i / 30);
+        if (o.rip) {
+          W.ripple(W.sites.bath.to(0.2, 0, -1.7), 0.6);
+          W.ripple(W.sites.bath.to(-0.4, 0, -2.2), 0.5);
+          for (let i = 0; i < 9; i++) W.update(1 / 30, 3 / 30 + i / 30);
+        }
+        if (B) {
+          B.fur.visible = B.top.visible = o.fur !== 0;
+        }
+        if (o.cam) {
+          W.cam.position.set(...o.cam);
+          W.cam.lookAt(...o.look);
+          W.cam.fov = o.fov || 32;
+          W.cam.updateProjectionMatrix();
+        }
+        W.render();
+        return [W.gl.info.render.triangles, W.gl.info.render.calls];
+      };
+      Promise.all(K.jobs).then(() => {
+        window.ready = true;
+      });
+    </script>
+  </body>
+</html>

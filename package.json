@@ -1,0 +1,16 @@
+{
+  "name": "greencheek",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Raise a realistic 3D conure while you focus on real work.",
+  "license": "MIT",
+  "scripts": {
+    "start": "python lab/serve.py",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@fontsource/anuphan": "^6.0.1",
+    "@fontsource/trirong": "^6.0.1",
+    "three": "0.159.0"
+  }
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <base href="../" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #cfe6df;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script src="node_modules/three/build/three.min.js"></script>
+    <script src="js/kit.js"></script>
+    <script src="js/bird.js"></script>
+    <script>
+      const T = THREE,
+        cv = document.getElementById('c'),
+        R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
+      R.setPixelRatio(devicePixelRatio);
+      R.setSize(innerWidth, innerHeight);
+      R.toneMapping = T.CustomToneMapping;
+      R.shadowMap.enabled = true;
+      const scene = new T.Scene(),
+        cam = new T.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 60),
+        LU = K.LU,
+        V = K.V;
+      K.LU.uEnv.value = K.pic('img/env.png', {
+        raw: true,
+        then: (t, im) => {
+          const c = document.createElement('canvas');
+          c.width = 128;
+          c.height = 64;
+          const i = [0, 1, 2, 3][window.WHEN ?? 2];
+          c.getContext('2d').drawImage(im, 0, i * 64, 128, 64, 0, 0, 128, 64);
+          t.image = c;
+        },
+      });
+      const sun = new T.DirectionalLight('#fff', 1);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(512, 512);
+      Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 1, far: 18 });
+      scene.add(sun, sun.target);
+      sun.target.position.set(0, 1, 0);
+      const perch = new T.Mesh(
+        Bird.loft([V(-3, -0.1, 0), V(-1, -0.1, 0), V(1, -0.1, 0), V(3, -0.1, 0)], [0.1, 0.1, 0.1, 0.1], 20, 30, () => [
+          K.C('#8a6242'),
+          1,
+        ]),
+        K.skin({ rough: 0.8 }),
+      );
+      perch.castShadow = true;
+      scene.add(perch);
+      let made = [];
+      window.light = (o = {}) => {
+        K.ambient(o.w || [0, 0, 1, 0], o.amb ?? 0.62, o.flat ?? 0.6);
+        LU.uSunD.value.set(...(o.dir || [-0.5, 0.62, 0.6])).normalize();
+        LU.uSunC.value.set(o.sun || '#ffe9cc').multiplyScalar(o.si ?? 1.15);
+        LU.uRimC.value.set(o.rim || '#fff4dc').multiplyScalar(o.ri ?? 1.6);
+        LU.uRimD.value.set(...(o.rd || [-0.4, 0.5, -0.8])).normalize();
+        sun.position.copy(LU.uSunD.value).multiplyScalar(9).add(sun.target.position);
+      };
+      window.shot = (o) => {
+        for (const b of made) scene.remove(b.root);
+        made = [];
+        light(o.light);
+        for (const q of o.birds) {
+          const b = new Bird.Model(q.den || 1);
+          b.setLook(q);
+          b.root.position.set(q.x || 0, q.y || 0, q.z || 0);
+          b.root.rotation.y = q.yaw ?? -0.5;
+          Object.assign(b.mode, { busy: true }, q.mode);
+          b.scr = q.scr || null;
+          if (q.gaze) b.gaze = V(...q.gaze);
+          b.oneEye = q.oneEye || 0;
+          b.wa = q.wa || { yaw: 0, pitch: 0, roll: 0 };
+          b.U.uMoult.value = q.moult || 0;
+          scene.add(b.root);
+          scene.updateMatrixWorld(true);
+          if (q.touch) b.touch(V(...q.touch), 1);
+          if (q.air) b.air = q.air;
+          for (let i = 0; i < (q.n || 70); i++) {
+            b.nextLook = 9;
+            b.nextBlink = 9;
+            if (q.act && !b.act) b.play(q.act, 9, q.side || 1);
+            b.update(1 / 60, i / 60 + (q.t || 0));
+          }
+          if (q.nofur) {
+            b.fur.visible = b.top.visible = b.long.visible = b.tail.visible = false;
+          }
+          made.push(b);
+        }
+        perch.visible = o.perch !== 0;
+        cam.position.set(...(o.cam || [0, 1.4, 7.2]));
+        cam.lookAt(...(o.look || [0, 1.08, 0]));
+        cam.fov = o.fov || 24;
+        cam.updateProjectionMatrix();
+        R.render(scene, cam);
+        return [R.info.render.triangles, R.info.render.calls, made.map((b) => b.count)];
+      };
+      window.bg = (url, v = 0) =>
+        new Promise((ok) =>
+          new T.TextureLoader().load(url, (t) => {
+            t.colorSpace = T.SRGBColorSpace;
+            const a = innerWidth / innerHeight,
+              z = 0.84;
+            if (a < 1) t.repeat.set(z * a, z);
+            else t.repeat.set(z, z / a);
+            t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2 + v);
+            scene.background = t;
+            ok();
+          }),
+        );
+      Promise.all(K.jobs).then(() => {
+        window.ready = true;
+      });
+    </script>
+  </body>
+</html>
